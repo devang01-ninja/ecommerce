@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout - AutoElite</title>
+    <style>
+        /* Base Variables */
+        :root {
+            --primary: #0f172a;
+            --primary-hover: #1e293b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --error: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--card-bg);
+            padding: 1.5rem 5%;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .lock-icon {
+            color: var(--success);
+        }
+
+        /* Layout */
+        .checkout-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 5%;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Sections */
+        .checkout-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.9rem;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        input, select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-method {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            background: var(--bg-color);
+        }
+
+        .payment-method.active {
+            border-color: var(--accent);
+            background: rgba(37, 99, 235, 0.05);
+            color: var(--accent);
+        }
+
+        .card-icons {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .card-icon {
+            background: #eee;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Order Summary */
+        .order-summary {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 20px;
+        }
+
+        .product-card {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-image {
+            width: 100px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .product-details h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-details p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .price-row.total {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            margin-top: 1rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        /* Action Button */
+        .btn-pay {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-pay:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-pay:disabled {
+            background-color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .secure-text {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+            .order-summary {
+                order: -1; /* Puts summary on top for mobile */
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <span class="lock-icon">🔒</span> Secure Checkout
+        </div>
+    </header>
+
+    <main class="checkout-container">
+        <div class="checkout-forms">
+            <form id="paymentForm" onsubmit="processPayment(event)">
+                
+                <div class="checkout-section">
+                    <h2 class="section-title"><span class="step-number">1</span> Contact Information</h2>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" placeholder="john.doe@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" placeholder="John" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" placeholder="Doe" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" placeholder="(555) 123-4567" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkout-section">
+                    <h2 class="section-title"><span class="step-number">2</span> Billing Address</h2>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="address">Street Address</label>
+                            <input type="text" id="address" placeholder="123 Luxury Lane" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" placeholder="Los Angeles" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State / Province</label>
+                            <select id="state" required>
+                                <option value="">Select State</option>
+                                <option value="CA">California</option>
+                                <option value="NY">New York</option>
+                                <option value="TX">Texas</option>
+                                <option value="FL">Florida</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="zip">ZIP / Postal Code</label>
+                            <input type="text" id="zip" placeholder="90001" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkout-section">
+                    <h2 class="section-title"><span class="step-number">3</span> Payment Details</h2>
+                    
+                    <div class="payment-methods">
+                        <div class="payment-method active" id="btn-card" onclick="setPaymentMethod('card')">
+                            Credit / Debit Card
+                        </div>
+                        <div class="payment-method" id="btn-bank" onclick="setPaymentMethod('bank')">
+                            Bank Transfer
+                        </div>
+                    </div>
+
+                    <div id="card-form" class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="cardName">Name on Card</label>
+                            <input type="text" id="cardName" placeholder="JOHN DOE" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="cardNumber">Card Number</label>
+                            <div style="position: relative;">
+                                <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" required style="width: 100%;">
+                                <div style="position: absolute; right: 10px; top: 10px; display: flex; gap: 5px;">
+                                    <span class="card-icon" style="background:#1a1f71; color:white;">VISA</span>
+                                    <span class="card-icon" style="background:#ff5f00; color:white;">MC</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="expiry">Expiry Date</label>
+                            <input type="text" id="expiry" placeholder="MM/YY" maxlength="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cvv">CVV</label>
+                            <input type="password" id="cvv" placeholder="123" maxlength="4" required>
+                        </div>
+                    </div>
+
+                    <div id="bank-form" class="form-grid" style="display: none;">
+                        <div class="form-group full-width">
+                            <p style="color: var(--text-muted); font-size: 0.95rem;">You will be redirected to our secure banking portal to complete the wire transfer via Plaid.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="desktop-submit" style="margin-bottom: 2rem;">
+                    <button type="submit" class="btn-pay" id="payButton">
+                        <span>Pay Reservation Fee - $500.00</span>
+                        <div class="loader" id="spinner"></div>
+                    </button>
+                    <div class="secure-text">
+                        <span>🔒</span> Payments are securely processed with 256-bit encryption.
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div>
+            <aside class="order-summary">
+                <h3 style="margin-bottom: 1.5rem;">Order Summary</h3>
+                
+                <div class="product-card">
+                    <img src="https://placehold.co/400x300/1e293b/ffffff?text=Audi+RS+e-tron+GT" alt="Audi Car" class="product-image">
+                    <div class="product-details">
+                        <h4>2026 Audi RS e-tron GT</h4>
+                        <p>Exterior: Mythos Black Metallic</p>
+                        <p>Interior: Arras Red Leather</p>
+                    </div>
+                </div>
+
+                <div class="price-row">
+                    <span>Vehicle Base Price</span>
+                    <span>$104,900.00</span>
+                </div>
+                <div class="price-row">
+                    <span>Destination & Handling</span>
+                    <span>$1,495.00</span>
+                </div>
+                <div class="price-row">
+                    <span>Estimated Tax (8.5%)</span>
+                    <span>$9,043.57</span>
+                </div>
+                <div class="price-row" style="color: var(--success); font-weight: 500;">
+                    <span>EV Credit</span>
+                    <span>-$7,500.00</span>
+                </div>
+                
+                <div class="price-row total" style="border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem;">
+                    <span>Total Vehicle Price</span>
+                    <span>$107,938.57</span>
+                </div>
+
+                <div style="background: var(--bg-color); padding: 1rem; border-radius: 8px; margin-top: 1.5rem; border: 1px dashed var(--accent);">
+                    <div class="price-row" style="margin-bottom: 0; font-weight: bold; color: var(--accent);">
+                        <span>Due Today (Reservation Deposit)</span>
+                        <span>$500.00</span>
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">
+                        Fully refundable. The remaining balance will be due prior to delivery.
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        // DOM Elements
+        const cardNumberInput = document.getElementById('cardNumber');
+        const expiryInput = document.getElementById('expiry');
+        const cardForm = document.getElementById('card-form');
+        const bankForm = document.getElementById('bank-form');
+        const btnCard = document.getElementById('btn-card');
+        const btnBank = document.getElementById('btn-bank');
+        
+        let currentMethod = 'card';
+
+        // Format Credit Card Number (Add space every 4 digits)
+        cardNumberInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+            let formattedValue = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formattedValue += ' ';
+                }
+                formattedValue += value[i];
+            }
+            e.target.value = formattedValue;
+        });
+
+        // Format Expiry Date (MM/YY)
+        expiryInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+            
+            if (value.length >= 2) {
+                // Ensure month is valid
+                let month = parseInt(value.substring(0, 2));
+                if (month > 12) month = 12;
+                if (month === 0) month = '01';
+                else if (month < 10 && value.length === 2 && !value.startsWith('0')) month = '0' + month;
+                
+                value = month + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+
+        // Switch Payment Methods
+        function setPaymentMethod(method) {
+            currentMethod = method;
+            
+            if (method === 'card') {
+                btnCard.classList.add('active');
+                btnBank.classList.remove('active');
+                cardForm.style.display = 'grid';
+                bankForm.style.display = 'none';
+                
+                // Add required attributes back
+                document.getElementById('cardNumber').setAttribute('required', 'true');
+                document.getElementById('expiry').setAttribute('required', 'true');
+                document.getElementById('cvv').setAttribute('required', 'true');
+                document.getElementById('cardName').setAttribute('required', 'true');
+            } else {
+                btnBank.classList.add('active');
+                btnCard.classList.remove('active');
+                cardForm.style.display = 'none';
+                bankForm.style.display = 'grid';
+                
+                // Remove required attributes so form can submit
+                document.getElementById('cardNumber').removeAttribute('required');
+                document.getElementById('expiry').removeAttribute('required');
+                document.getElementById('cvv').removeAttribute('required');
+                document.getElementById('cardName').removeAttribute('required');
+            }
+        }
+
+        // Mock Payment Processing
+        function processPayment(e) {
+            e.preventDefault(); // Prevent actual form submission
+
+            const btn = document.getElementById('payButton');
+            const spinner = document.getElementById('spinner');
+            const btnText = btn.querySelector('span');
+
+            // Set Loading State
+            btn.disabled = true;
+            btnText.innerText = "Processing Payment...";
+            spinner.style.display = "block";
+
+            // Simulate API Call (2.5 seconds)
+            setTimeout(() => {
+                spinner.style.display = "none";
+                btn.style.backgroundColor = "var(--success)";
+                btnText.innerText = "Payment Successful ✓";
+                
+                // Mock redirect after success
+                setTimeout(() => {
+                    alert("Order Confirmed! Your reservation number is #AE-908234. We have sent a receipt to your email.");
+                    // In a real app, redirect here: window.location.href = '/success';
+                    
+                    // Reset Form
+                    document.getElementById('paymentForm').reset();
+                    btn.disabled = false;
+                    btn.style.backgroundColor = "var(--accent)";
+                    btnText.innerText = "Pay Reservation Fee - $500.00";
+                }, 1000);
+
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
